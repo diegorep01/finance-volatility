@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-02T17:13:18Z",
-  "market_date": "2026-12-02",
-  "spy_ret_hoy": -0.032,
+  "generated_at": "2026-12-03T21:18:57Z",
+  "market_date": "2026-12-03",
+  "spy_ret_hoy": 0.055,
   "prob_umbral": 0.55,
   "stats": {
     "tickers_analizados": 26,
@@ -75,10 +75,10 @@
       "es_sistematico": 1,
       "tipo_caida": "Sistémica",
       "resultado": "Ganó",
-      "precio_caida": 204.87,
-      "precio_10d": 208.42,
-      "precio_20d": 196.71,
-      "precio_30d": 207.06
+      "precio_caida": 204.54,
+      "precio_10d": 208.08,
+      "precio_20d": 196.4,
+      "precio_30d": 206.73
     },
     {
       "ticker": "SLV",
@@ -103,10 +103,10 @@
       "es_sistematico": 1,
       "tipo_caida": "Sistémica",
       "resultado": "Ganó",
-      "precio_caida": 1033.62,
-      "precio_10d": 1100.98,
-      "precio_20d": 1037.9,
-      "precio_30d": 1080.27
+      "precio_caida": 1027.53,
+      "precio_10d": 1094.49,
+      "precio_20d": 1031.78,
+      "precio_30d": 1073.91
     },
     {
       "ticker": "MSFT",
