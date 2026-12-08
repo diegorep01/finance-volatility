@@ -1,14 +1,31 @@
 {
-  "generated_at": "2026-12-05T03:18:45Z",
-  "market_date": "2026-12-04",
-  "spy_ret_hoy": -1.502,
+  "generated_at": "2026-12-08T07:24:07Z",
+  "market_date": "2026-12-07",
+  "spy_ret_hoy": -0.953,
   "prob_umbral": 0.55,
   "stats": {
     "tickers_analizados": 26,
-    "señales_hoy": 0,
+    "señales_hoy": 1,
     "señales_fuertes": 0
   },
-  "signals": [],
+  "signals": [
+    {
+      "ticker": "TSLA",
+      "fecha": "2026-12-07",
+      "ret_1d": -10.357,
+      "zscore": -2.966,
+      "prob": 0.501,
+      "es_sistematico": 0,
+      "tipo_caida": "Idiosincrásica",
+      "idio_ret": -9.404,
+      "dist_low_52w": 23.4,
+      "rsi_14": 43.1,
+      "spy_ret": -0.953,
+      "precio_cierre": 368.12,
+      "mag_ord": 4,
+      "recomendacion": "Débil"
+    }
+  ],
   "historico": [
     {
       "ticker": "QQQ",
@@ -383,10 +400,10 @@
       "es_sistematico": 1,
       "tipo_caida": "Sistémica",
       "resultado": "Ganó",
-      "precio_caida": 280.57,
-      "precio_10d": 316.85,
-      "precio_20d": 343.97,
-      "precio_30d": 400.3
+      "precio_caida": 280.36,
+      "precio_10d": 316.6,
+      "precio_20d": 343.71,
+      "precio_30d": 399.99
     },
     {
       "ticker": "META",
@@ -411,10 +428,10 @@
       "es_sistematico": 0,
       "tipo_caida": "Idiosincrásica",
       "resultado": "Ganó",
-      "precio_caida": 290.08,
-      "precio_10d": 316.93,
-      "precio_20d": 338.9,
-      "precio_30d": 397.55
+      "precio_caida": 289.86,
+      "precio_10d": 316.68,
+      "precio_20d": 338.64,
+      "precio_30d": 397.24
     },
     {
       "ticker": "USO",
