@@ -1,31 +1,14 @@
 {
-  "generated_at": "2026-12-08T07:24:07Z",
-  "market_date": "2026-12-07",
-  "spy_ret_hoy": -0.953,
+  "generated_at": "2026-12-09T06:23:16Z",
+  "market_date": "2026-12-08",
+  "spy_ret_hoy": 0.447,
   "prob_umbral": 0.55,
   "stats": {
     "tickers_analizados": 26,
-    "señales_hoy": 1,
+    "señales_hoy": 0,
     "señales_fuertes": 0
   },
-  "signals": [
-    {
-      "ticker": "TSLA",
-      "fecha": "2026-12-07",
-      "ret_1d": -10.357,
-      "zscore": -2.966,
-      "prob": 0.501,
-      "es_sistematico": 0,
-      "tipo_caida": "Idiosincrásica",
-      "idio_ret": -9.404,
-      "dist_low_52w": 23.4,
-      "rsi_14": 43.1,
-      "spy_ret": -0.953,
-      "precio_cierre": 368.12,
-      "mag_ord": 4,
-      "recomendacion": "Débil"
-    }
-  ],
+  "signals": [],
   "historico": [
     {
       "ticker": "QQQ",
