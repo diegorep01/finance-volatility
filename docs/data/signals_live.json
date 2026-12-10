@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-09T06:23:16Z",
-  "market_date": "2026-12-08",
-  "spy_ret_hoy": 0.447,
+  "generated_at": "2026-12-10T10:08:16Z",
+  "market_date": "2026-12-09",
+  "spy_ret_hoy": 0.054,
   "prob_umbral": 0.55,
   "stats": {
     "tickers_analizados": 26,
