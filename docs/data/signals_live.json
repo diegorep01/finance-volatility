@@ -1,14 +1,31 @@
 {
-  "generated_at": "2026-12-10T10:08:16Z",
-  "market_date": "2026-12-09",
-  "spy_ret_hoy": 0.054,
+  "generated_at": "2026-12-11T11:22:13Z",
+  "market_date": "2026-12-10",
+  "spy_ret_hoy": -2.932,
   "prob_umbral": 0.55,
   "stats": {
     "tickers_analizados": 26,
-    "señales_hoy": 0,
+    "señales_hoy": 1,
     "señales_fuertes": 0
   },
-  "signals": [],
+  "signals": [
+    {
+      "ticker": "SLV",
+      "fecha": "2026-12-10",
+      "ret_1d": -7.622,
+      "zscore": -2.289,
+      "prob": 0.547,
+      "es_sistematico": 1,
+      "tipo_caida": "Sistémica",
+      "idio_ret": -4.69,
+      "dist_low_52w": 6.6,
+      "rsi_14": 40.3,
+      "spy_ret": -2.932,
+      "precio_cierre": 39.27,
+      "mag_ord": 3,
+      "recomendacion": "Débil"
+    }
+  ],
   "historico": [
     {
       "ticker": "QQQ",
