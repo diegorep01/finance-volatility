@@ -1,28 +1,44 @@
 {
-  "generated_at": "2026-12-11T11:22:13Z",
-  "market_date": "2026-12-10",
-  "spy_ret_hoy": -2.932,
+  "generated_at": "2026-12-12T11:41:43Z",
+  "market_date": "2026-12-11",
+  "spy_ret_hoy": 0.254,
   "prob_umbral": 0.55,
   "stats": {
     "tickers_analizados": 26,
-    "señales_hoy": 1,
+    "señales_hoy": 2,
     "señales_fuertes": 0
   },
   "signals": [
     {
-      "ticker": "SLV",
-      "fecha": "2026-12-10",
-      "ret_1d": -7.622,
-      "zscore": -2.289,
-      "prob": 0.547,
-      "es_sistematico": 1,
-      "tipo_caida": "Sistémica",
-      "idio_ret": -4.69,
-      "dist_low_52w": 6.6,
-      "rsi_14": 40.3,
-      "spy_ret": -2.932,
-      "precio_cierre": 39.27,
+      "ticker": "XOM",
+      "fecha": "2026-12-11",
+      "ret_1d": -5.261,
+      "zscore": -3.043,
+      "prob": 0.515,
+      "es_sistematico": 0,
+      "tipo_caida": "Idiosincrásica",
+      "idio_ret": -5.515,
+      "dist_low_52w": 36.54,
+      "rsi_14": 30.8,
+      "spy_ret": 0.254,
+      "precio_cierre": 152.54,
       "mag_ord": 3,
+      "recomendacion": "Débil"
+    },
+    {
+      "ticker": "XLE",
+      "fecha": "2026-12-11",
+      "ret_1d": -4.807,
+      "zscore": -2.843,
+      "prob": 0.512,
+      "es_sistematico": 0,
+      "tipo_caida": "Idiosincrásica",
+      "idio_ret": -5.061,
+      "dist_low_52w": 38.09,
+      "rsi_14": 32.3,
+      "spy_ret": 0.254,
+      "precio_cierre": 58.82,
+      "mag_ord": 2,
       "recomendacion": "Débil"
     }
   ],
@@ -162,10 +178,10 @@
       "es_sistematico": 0,
       "tipo_caida": "Idiosincrásica",
       "resultado": "No ganó",
-      "precio_caida": 121.05,
-      "precio_10d": 118.6,
-      "precio_20d": 116.9,
-      "precio_30d": 111.27
+      "precio_caida": 120.81,
+      "precio_10d": 118.36,
+      "precio_20d": 116.67,
+      "precio_30d": 111.05
     },
     {
       "ticker": "XOM",
@@ -330,10 +346,10 @@
       "es_sistematico": 0,
       "tipo_caida": "Idiosincrásica",
       "resultado": "Ganó",
-      "precio_caida": 121.96,
-      "precio_10d": 129.04,
-      "precio_20d": 130.23,
-      "precio_30d": 133.88
+      "precio_caida": 121.72,
+      "precio_10d": 128.79,
+      "precio_20d": 129.97,
+      "precio_30d": 133.61
     },
     {
       "ticker": "TSLA",
