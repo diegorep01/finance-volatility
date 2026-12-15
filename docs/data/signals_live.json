@@ -1,47 +1,14 @@
 {
-  "generated_at": "2026-12-12T11:41:43Z",
-  "market_date": "2026-12-11",
-  "spy_ret_hoy": 0.254,
+  "generated_at": "2026-12-15T15:54:57Z",
+  "market_date": "2026-12-15",
+  "spy_ret_hoy": -0.45,
   "prob_umbral": 0.55,
   "stats": {
     "tickers_analizados": 26,
-    "señales_hoy": 2,
+    "señales_hoy": 0,
     "señales_fuertes": 0
   },
-  "signals": [
-    {
-      "ticker": "XOM",
-      "fecha": "2026-12-11",
-      "ret_1d": -5.261,
-      "zscore": -3.043,
-      "prob": 0.515,
-      "es_sistematico": 0,
-      "tipo_caida": "Idiosincrásica",
-      "idio_ret": -5.515,
-      "dist_low_52w": 36.54,
-      "rsi_14": 30.8,
-      "spy_ret": 0.254,
-      "precio_cierre": 152.54,
-      "mag_ord": 3,
-      "recomendacion": "Débil"
-    },
-    {
-      "ticker": "XLE",
-      "fecha": "2026-12-11",
-      "ret_1d": -4.807,
-      "zscore": -2.843,
-      "prob": 0.512,
-      "es_sistematico": 0,
-      "tipo_caida": "Idiosincrásica",
-      "idio_ret": -5.061,
-      "dist_low_52w": 38.09,
-      "rsi_14": 32.3,
-      "spy_ret": 0.254,
-      "precio_cierre": 58.82,
-      "mag_ord": 2,
-      "recomendacion": "Débil"
-    }
-  ],
+  "signals": [],
   "historico": [
     {
       "ticker": "QQQ",
@@ -248,10 +215,10 @@
       "es_sistematico": 0,
       "tipo_caida": "Idiosincrásica",
       "resultado": "Ganó",
-      "precio_caida": 610.86,
-      "precio_10d": 617.37,
-      "precio_20d": 631.43,
-      "precio_30d": 566.01
+      "precio_caida": 610.39,
+      "precio_10d": 616.9,
+      "precio_20d": 630.94,
+      "precio_30d": 565.58
     },
     {
       "ticker": "MSFT",
@@ -430,10 +397,10 @@
       "es_sistematico": 1,
       "tipo_caida": "Sistémica",
       "resultado": "Ganó",
-      "precio_caida": 546.6,
-      "precio_10d": 628.78,
-      "precio_20d": 673.87,
-      "precio_30d": 608.59
+      "precio_caida": 546.18,
+      "precio_10d": 628.3,
+      "precio_20d": 673.36,
+      "precio_30d": 608.12
     },
     {
       "ticker": "GOOGL",
