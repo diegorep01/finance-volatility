@@ -25,13 +25,23 @@ jobs:
       - name: Instalar dependencias
         run: pip install -r requirements.txt
 
+      # continue-on-error: si esto falla (ej. yfinance sin dato fiable de
+      # SPY, ver incidente 16-18 dic 2026), el job debe seguir para poder
+      # avisar a Diego por Telegram más abajo. Sin esto, GitHub Actions
+      # saltaba TODOS los pasos siguientes -- incluido el envío de la
+      # alerta -- y el fallo quedaba en total silencio, sin ni siquiera
+      # un "pendiente" de catch-up (ese catch-up vive dentro de
+      # send_alert.py, que nunca llegaba a ejecutarse).
       - name: Generar señales del día
+        id: generate
+        continue-on-error: true
         run: python generate_signals.py
 
       # El commit va ANTES del email a propósito: si Gmail falla, los datos
       # del dashboard no se deben perder (ver incidente 31 oct 2026 — señal
       # SLV se perdió porque el commit nunca se ejecutó tras el fallo SMTP).
       - name: Commit y push si hay cambios
+        if: steps.generate.outcome == 'success'
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -40,6 +50,7 @@ jobs:
           git push
 
       - name: Enviar alerta por Telegram si hay señales fuertes
+        if: steps.generate.outcome == 'success'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -49,9 +60,24 @@ jobs:
       # pendiente tiene que sobrevivir al run aunque send_alert.py no
       # tenga nada más que decir (catch-up entre runs, ver send_alert.py).
       - name: Commit del estado de alertas si cambió
+        if: steps.generate.outcome == 'success'
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add docs/data/alert_state.json docs/data/posiciones_abiertas.json
           git diff --staged --quiet || git commit -m "alert_state: $(date -u '+%Y-%m-%d %H:%M UTC')"
           git push
+
+      - name: Avisar por Telegram si falló la generación de señales
+        if: steps.generate.outcome == 'failure'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python notify_failure.py
+
+      # Con continue-on-error el job no se marca como fallido solo; esto
+      # restaura esa señal en la UI/notificaciones de GitHub para que el
+      # fallo siga siendo visible, pero DESPUÉS de haber avisado a Diego.
+      - name: Marcar el run como fallido si la generación falló
+        if: steps.generate.outcome == 'failure'
+        run: exit 1
