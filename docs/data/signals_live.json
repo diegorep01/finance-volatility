@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-15T15:54:57Z",
-  "market_date": "2026-12-15",
-  "spy_ret_hoy": -0.45,
+  "generated_at": "2026-12-18T18:31:35Z",
+  "market_date": "2026-12-18",
+  "spy_ret_hoy": 1.003,
   "prob_umbral": 0.55,
   "stats": {
     "tickers_analizados": 26,
@@ -47,10 +47,10 @@
       "es_sistematico": 1,
       "tipo_caida": "Sistémica",
       "resultado": "Ganó",
-      "precio_caida": 280.25,
-      "precio_10d": 297.4,
-      "precio_20d": 295.42,
-      "precio_30d": 295.77
+      "precio_caida": 279.12,
+      "precio_10d": 296.2,
+      "precio_20d": 294.23,
+      "precio_30d": 294.57
     },
     {
       "ticker": "TSLA",
