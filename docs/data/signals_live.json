@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-18T18:31:35Z",
+  "generated_at": "2026-12-19T01:08:06Z",
   "market_date": "2026-12-18",
-  "spy_ret_hoy": 1.003,
+  "spy_ret_hoy": 1.147,
   "prob_umbral": 0.55,
   "stats": {
     "tickers_analizados": 26,
@@ -89,10 +89,10 @@
       "es_sistematico": 1,
       "tipo_caida": "Sistémica",
       "resultado": "No ganó",
-      "precio_caida": 61.57,
-      "precio_10d": 58.91,
-      "precio_20d": 54.46,
-      "precio_30d": 53.08
+      "precio_caida": null,
+      "precio_10d": null,
+      "precio_20d": null,
+      "precio_30d": null
     },
     {
       "ticker": "GS",
@@ -145,10 +145,10 @@
       "es_sistematico": 0,
       "tipo_caida": "Idiosincrásica",
       "resultado": "No ganó",
-      "precio_caida": 120.81,
-      "precio_10d": 118.36,
-      "precio_20d": 116.67,
-      "precio_30d": 111.05
+      "precio_caida": null,
+      "precio_10d": null,
+      "precio_20d": null,
+      "precio_30d": null
     },
     {
       "ticker": "XOM",
@@ -159,10 +159,10 @@
       "es_sistematico": 0,
       "tipo_caida": "Idiosincrásica",
       "resultado": "No ganó",
-      "precio_caida": 154.3,
-      "precio_10d": 150.11,
-      "precio_20d": 136.06,
-      "precio_30d": 134.71
+      "precio_caida": null,
+      "precio_10d": null,
+      "precio_20d": null,
+      "precio_30d": null
     },
     {
       "ticker": "SLV",
@@ -173,10 +173,10 @@
       "es_sistematico": 1,
       "tipo_caida": "Sistémica",
       "resultado": "No ganó",
-      "precio_caida": 69.04,
-      "precio_10d": 67.67,
-      "precio_20d": 63.47,
-      "precio_30d": 53.47
+      "precio_caida": null,
+      "precio_10d": null,
+      "precio_20d": null,
+      "precio_30d": null
     },
     {
       "ticker": "XOM",
@@ -187,10 +187,10 @@
       "es_sistematico": 0,
       "tipo_caida": "Idiosincrásica",
       "resultado": "Ganó",
-      "precio_caida": 145.82,
-      "precio_10d": 154.3,
-      "precio_20d": 150.11,
-      "precio_30d": 136.06
+      "precio_caida": null,
+      "precio_10d": null,
+      "precio_20d": null,
+      "precio_30d": null
     },
     {
       "ticker": "XLE",
@@ -243,10 +243,10 @@
       "es_sistematico": 0,
       "tipo_caida": "Idiosincrásica",
       "resultado": "Ganó",
-      "precio_caida": 116.04,
-      "precio_10d": 142.8,
-      "precio_20d": 148.23,
-      "precio_30d": 135.5
+      "precio_caida": null,
+      "precio_10d": null,
+      "precio_20d": null,
+      "precio_30d": null
     },
     {
       "ticker": "XOM",
@@ -257,10 +257,10 @@
       "es_sistematico": 0,
       "tipo_caida": "Idiosincrásica",
       "resultado": "Ganó",
-      "precio_caida": 143.61,
-      "precio_10d": 149.8,
-      "precio_20d": 155.92,
-      "precio_30d": 147.49
+      "precio_caida": null,
+      "precio_10d": null,
+      "precio_20d": null,
+      "precio_30d": null
     },
     {
       "ticker": "USO",
@@ -271,10 +271,10 @@
       "es_sistematico": 0,
       "tipo_caida": "Idiosincrásica",
       "resultado": "Ganó",
-      "precio_caida": 124.58,
-      "precio_10d": 129.4,
-      "precio_20d": 133.95,
-      "precio_30d": 144.27
+      "precio_caida": null,
+      "precio_10d": null,
+      "precio_20d": null,
+      "precio_30d": null
     },
     {
       "ticker": "XLE",
@@ -299,10 +299,10 @@
       "es_sistematico": 0,
       "tipo_caida": "Idiosincrásica",
       "resultado": "No ganó",
-      "precio_caida": 153.2,
-      "precio_10d": 146.61,
-      "precio_20d": 145.82,
-      "precio_30d": 154.3
+      "precio_caida": null,
+      "precio_10d": null,
+      "precio_20d": null,
+      "precio_30d": null
     },
     {
       "ticker": "WMT",
@@ -313,10 +313,10 @@
       "es_sistematico": 0,
       "tipo_caida": "Idiosincrásica",
       "resultado": "Ganó",
-      "precio_caida": 121.72,
-      "precio_10d": 128.79,
-      "precio_20d": 129.97,
-      "precio_30d": 133.61
+      "precio_caida": null,
+      "precio_10d": null,
+      "precio_20d": null,
+      "precio_30d": null
     },
     {
       "ticker": "TSLA",
@@ -355,10 +355,10 @@
       "es_sistematico": 0,
       "tipo_caida": "Idiosincrásica",
       "resultado": "No ganó",
-      "precio_caida": 157.67,
-      "precio_10d": 149.04,
-      "precio_20d": 151.35,
-      "precio_30d": 149.83
+      "precio_caida": null,
+      "precio_10d": null,
+      "precio_20d": null,
+      "precio_30d": null
     },
     {
       "ticker": "XLK",
@@ -425,10 +425,10 @@
       "es_sistematico": 0,
       "tipo_caida": "Idiosincrásica",
       "resultado": "Ganó",
-      "precio_caida": 110.56,
-      "precio_10d": 138.08,
-      "precio_20d": 128.25,
-      "precio_30d": 144.17
+      "precio_caida": null,
+      "precio_10d": null,
+      "precio_20d": null,
+      "precio_30d": null
     }
   ]
 }
