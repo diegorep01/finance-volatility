@@ -37,6 +37,21 @@ jobs:
         continue-on-error: true
         run: python generate_signals.py
 
+      # always(): este archivo se toca en AMBOS casos — si falla la
+      # descarga de SPY, generate_signals.py anota la fecha aquí para
+      # revisarla en un run futuro (ver registrar_pendiente() en
+      # generate_signals.py); si tiene éxito, revisar_pendientes() quita
+      # de aquí las fechas ya resueltas. Si este commit se perdiera en el
+      # run que falla, la fecha pendiente nunca llegaría a revisarse.
+      - name: Commit de días pendientes si cambió
+        if: always()
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/data/dias_pendientes.json
+          git diff --staged --quiet || git commit -m "pendientes: $(date -u '+%Y-%m-%d %H:%M UTC')"
+          git push
+
       # El commit va ANTES del email a propósito: si Gmail falla, los datos
       # del dashboard no se deben perder (ver incidente 31 oct 2026 — señal
       # SLV se perdió porque el commit nunca se ejecutó tras el fallo SMTP).

@@ -167,6 +167,34 @@ def construir_cuerpo_compra(data: dict) -> str:
     return "\n".join(lineas)
 
 
+def construir_cuerpo_revision(fecha: str, señales_fecha: list) -> str:
+    fuertes = [s for s in señales_fecha if s['recomendacion'] == 'SEÑAL']
+    if not fuertes:
+        return (
+            f"🔍 Revisión tardía — {fecha}\n\n"
+            f"Yahoo no tuvo el dato a tiempo ese día y se revisó apenas se publicó.\n"
+            f"No había ninguna caída que cumpliera el filtro — no se perdió ninguna oportunidad."
+        )
+
+    lineas = [
+        f"🔍 Revisión tardía — {fecha}",
+        "",
+        f"Yahoo no tuvo el dato a tiempo ese día. Al revisar apenas se publicó,",
+        f"se encontró {len(fuertes)} SEÑAL(ES) que no se detectó en su momento:",
+        "",
+    ]
+    for s in fuertes:
+        lineas += [
+            f"{s['ticker']}",
+            f"  Caída: {s['ret_1d']:+.2f}%   Z-score: {s['zscore']:.2f}",
+            f"  Prob: {s['prob']:.0%}   Tipo: {s.get('tipo_caida', '—')}",
+            f"  Precio: ${s.get('precio_cierre', '—')}",
+            "",
+        ]
+    lineas.append("Ya no es accionable con la regla D+1 (se detectó tarde) — queda solo como registro.")
+    return "\n".join(lineas)
+
+
 def construir_cuerpo_recordatorio(pos: dict) -> str:
     return (
         f"🔔 Recordatorio de salida — {pos['ticker']}\n\n"
@@ -230,6 +258,18 @@ def main():
                     })
         else:
             print(f'  [alert] Sin señales fuertes hoy ({fecha_senal}).')
+
+        # 2b) Revisión de días pendientes (Yahoo no tuvo el dato a tiempo en un
+        # run anterior — ver registrar_pendiente() en generate_signals.py).
+        revision = data.get('revision_pendientes', {})
+        for fecha_rev in revision.get('fechas_revisadas', []):
+            señales_fecha = [s for s in revision.get('señales', []) if s['fecha'] == fecha_rev]
+            cuerpo = construir_cuerpo_revision(fecha_rev, señales_fecha)
+            print(f'  [alert] Avisando revisión tardía del {fecha_rev} ({len(señales_fecha)} señal(es) encontradas)...')
+            if intentar_o_encolar(cuerpo, fecha_rev, pendientes):
+                print('  [alert] Aviso de revisión enviado.')
+            else:
+                print('  [alert] Falló el envío — queda en cola para el próximo run.')
     else:
         print('  [alert] JSON de señales no encontrado — nada que procesar hoy.')
 

@@ -15,14 +15,17 @@ import joblib
 import numpy as np
 import pandas as pd
 import yfinance as yf
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 warnings.filterwarnings('ignore')
 
 # ── Rutas ──────────────────────────────────────────────────────────────────────
-OUTPUT_DIR = Path('output')
-DOCS_DIR   = Path('docs/data')
+OUTPUT_DIR      = Path('output')
+DOCS_DIR        = Path('docs/data')
+PENDIENTES_PATH = DOCS_DIR / 'dias_pendientes.json'
+
+PENDIENTE_MAX_DIAS = 5  # días naturales antes de dar por perdido un día pendiente (igual que ALERTA_MAX_EDAD_DIAS en send_alert.py)
 
 # ── Parámetros (deben coincidir con phase4_v2.py) ─────────────────────────────
 TICKERS = [
@@ -67,6 +70,18 @@ def calcular_atr(df, period=14):
 
 # ── Descarga de datos ──────────────────────────────────────────────────────────
 
+class DatoIncompletoError(RuntimeError):
+    """SPY (u otro ticker) sigue con el Close de la última vela en NaN tras
+    agotar los reintentos. Lleva la fecha de esa vela (aunque esté en NaN,
+    el índice de fecha sí viene) para poder registrarla como pendiente y
+    revisarla en un run futuro — ver registrar_pendiente()/revisar_pendientes().
+    """
+    def __init__(self, ticker, fecha):
+        self.ticker = ticker
+        self.fecha  = fecha
+        super().__init__(f'{ticker}: Close de la última vela ({fecha}) sigue NaN tras reintentos')
+
+
 def descargar(ticker, periodo='3y', intentos=15, espera=60):
     """Descarga con reintentos si la última vela viene incompleta.
 
@@ -80,29 +95,148 @@ def descargar(ticker, periodo='3y', intentos=15, espera=60):
     18 dic) mostraron que el asentamiento EOD de Yahoo a veces tarda más
     de 80s. No cubre el caso distinto del 22 dic, donde Yahoo nunca llegó
     a publicar la vela para SPY/QQQ/AAPL/^GSPC (gap persistente, no un
-    simple retraso) — ningún tiempo de espera soluciona eso.
+    simple retraso) — ningún tiempo de espera soluciona eso; para ese caso
+    está el mecanismo de días pendientes (ver más abajo).
     """
+    ultima_fecha_vista = None
     for intento in range(1, intentos + 1):
         df = yf.download(ticker, period=periodo, auto_adjust=True, progress=False)
         if isinstance(df.columns, pd.MultiIndex):
             df.columns = df.columns.get_level_values(0)
-        if len(df) > 0 and not pd.isna(df['Close'].iloc[-1]):
-            return df
+        if len(df) > 0:
+            ultima_fecha_vista = str(df.index[-1].date())
+            if not pd.isna(df['Close'].iloc[-1]):
+                return df
         print(f'        [{ticker}] último dato incompleto (intento {intento}/{intentos}), reintentando en {espera}s...')
         if intento < intentos:
             time.sleep(espera)
-    raise RuntimeError(f'{ticker}: Close de la última vela sigue NaN tras {intentos} intentos')
+    raise DatoIncompletoError(ticker, ultima_fecha_vista)
+
+
+# ── Días pendientes de revisión (cuando Yahoo no publicó el dato a tiempo) ────
+
+def cargar_pendientes():
+    if PENDIENTES_PATH.exists():
+        return json.loads(PENDIENTES_PATH.read_text(encoding='utf-8'))
+    return []
+
+
+def guardar_pendientes(pendientes):
+    PENDIENTES_PATH.parent.mkdir(parents=True, exist_ok=True)
+    PENDIENTES_PATH.write_text(json.dumps(pendientes, ensure_ascii=False, indent=2), encoding='utf-8')
+
+
+def registrar_pendiente(fecha):
+    """Se llama cuando descargar('SPY') falla del todo: deja la fecha anotada
+    para que un run futuro (de hoy mismo en adelante) compruebe si Yahoo ya
+    la publicó y, si es así, revise si hubo una señal real que se perdió."""
+    if fecha is None:
+        return
+    pendientes = cargar_pendientes()
+    if not any(p['fecha'] == fecha for p in pendientes):
+        pendientes.append({
+            'fecha':          fecha,
+            'primer_intento': datetime.now(timezone.utc).strftime('%Y-%m-%d'),
+            'intentos':       0,
+        })
+        guardar_pendientes(pendientes)
+        print(f'        [pendientes] {fecha} registrado para revisión en próximos runs.')
+
+
+def revisar_pendientes(spy_df, datos_cache, model, medianas, features):
+    """Revisa fechas registradas por registrar_pendiente(): si Yahoo ya
+    publicó el dato (reaparece en spy_df/datos_cache, que ya son la
+    descarga de HOY con 3y de histórico, por lo que ya incluyen la fecha
+    pendiente si llegó a asentarse), evalúa retroactivamente si hubo una
+    caída anómala con señal real. No hace descargas nuevas.
+
+    Devuelve (fechas_revisadas, señales_retroactivas). Una fecha pendiente
+    se descarta tras PENDIENTE_MAX_DIAS días sin aparecer (gap persistente,
+    ya no es cuestión de esperar más).
+    """
+    pendientes = cargar_pendientes()
+    if not pendientes:
+        return [], []
+
+    fechas_revisadas  = []
+    señales_retro     = []
+    siguen_pendientes = []
+
+    for p in pendientes:
+        fecha_ts = pd.Timestamp(p['fecha'])
+
+        if fecha_ts not in spy_df.index or pd.isna(spy_df['Close'].loc[fecha_ts]):
+            dias_pasados = (datetime.now(timezone.utc).date() - date.fromisoformat(p['primer_intento'])).days
+            if dias_pasados >= PENDIENTE_MAX_DIAS:
+                print(f"        [pendientes] {p['fecha']}: Yahoo nunca publicó este día tras {dias_pasados} días — se descarta.")
+            else:
+                p['intentos'] += 1
+                siguen_pendientes.append(p)
+                print(f"        [pendientes] {p['fecha']}: Yahoo sigue sin tener el dato (revisión {p['intentos']}, se reintenta mañana).")
+            continue
+
+        print(f"        [pendientes] {p['fecha']}: Yahoo ya publicó el dato — revisando si hubo señal real...")
+        fechas_revisadas.append(p['fecha'])
+        pos_spy     = spy_df.index.get_loc(fecha_ts)
+        spy_ret_dia = float(spy_df['Close'].pct_change().iloc[pos_spy] * 100)
+
+        for ticker in TICKERS:
+            df = datos_cache.get(ticker)
+            if df is None or fecha_ts not in df.index:
+                continue
+            pos = df.index.get_loc(fecha_ts)
+            try:
+                feats = calcular_features_hoy(df, spy_ret_dia, pos=pos)
+            except Exception as e:
+                print(f'        [pendientes] [{ticker}] Error al revisar {p["fecha"]}: {e}')
+                continue
+            if feats is None:
+                continue
+
+            feats['es_etf'] = int(ticker in ETFS)
+            X_fila = preparar_fila(feats, features, medianas)
+            prob   = float(model.predict_proba(X_fila)[0][1])
+
+            señal = {
+                'ticker':         ticker,
+                'fecha':          feats['fecha'],
+                'ret_1d':         feats['ret_1d'],
+                'zscore':         feats['zscore'],
+                'prob':           round(prob, 3),
+                'es_sistematico': feats['es_sistematico'],
+                'tipo_caida':     'Sistémica' if feats['es_sistematico'] == 1 else 'Idiosincrásica',
+                'idio_ret':       feats['idio_ret'],
+                'dist_low_52w':   feats['dist_low_52w'],
+                'rsi_14':         round(feats['rsi_14'], 1) if feats['rsi_14'] else None,
+                'spy_ret':        feats['spy_ret'],
+                'precio_cierre':  feats['precio_cierre'],
+                'mag_ord':        feats['mag_ord'],
+                'recomendacion':  'SEÑAL' if prob >= PROB_UMBRAL else 'Débil',
+                'retroactivo':    True,
+            }
+            señales_retro.append(señal)
+            print(f"        [pendientes] [{ticker}] revisión tardía: ret={feats['ret_1d']:+.2f}%  prob={prob:.2f}  -> {señal['recomendacion']}")
+        # Se revisó esta fecha (con o sin señal) -> queda resuelta, no vuelve a la cola.
+
+    guardar_pendientes(siguen_pendientes)
+    return fechas_revisadas, señales_retro
 
 
 # ── Feature engineering sobre el día más reciente ─────────────────────────────
 
-def calcular_features_hoy(df, spy_ret_hoy):
+def calcular_features_hoy(df, spy_ret_hoy, pos=None):
     """
-    Recibe el histórico de un ticker y el retorno de SPY hoy.
-    Devuelve un dict con las 13 features del último día,
-    o None si no hay suficiente histórico o no hubo caída anómala.
+    Recibe el histórico de un ticker y el retorno de SPY ese día.
+    `pos` es la posición de la fila a evaluar (acepta negativos, como el
+    -1 de costumbre); por defecto None = último día disponible. Se pasa
+    una posición explícita al revisar retroactivamente un día pendiente
+    que no se pudo evaluar a tiempo (ver revisar_pendientes()).
+    Devuelve un dict con las 13 features de ese día,
+    o None si no hay histórico suficiente hasta esa fila o no hubo caída anómala.
     """
-    if len(df) < 252:
+    i       = pos if pos is not None else -1
+    pos_abs = i if i >= 0 else len(df) + i
+    if pos_abs < 251:
         return None
 
     close = df['Close']
@@ -124,8 +258,7 @@ def calcular_features_hoy(df, spy_ret_hoy):
     if 'Volume' in df.columns and df['Volume'].sum() > 0:
         vol_ratio = df['Volume'] / df['Volume'].rolling(20).mean()
 
-    # Último día
-    i       = -1
+    # Día evaluado (último por defecto, o `pos` si se pasó uno explícito)
     ret_1d  = ret.iloc[i]
     z       = zscore.iloc[i]
 
@@ -135,10 +268,10 @@ def calcular_features_hoy(df, spy_ret_hoy):
     if not (ret_1d < DROP_THRESHOLD and z < ZSCORE_THRESH):
         return None
 
-    # Días consecutivos bajando antes de hoy
+    # Días consecutivos bajando antes del día evaluado
     streak = 0
-    for k in range(2, min(len(ret), 30)):
-        if ret.iloc[-k] < 0:
+    for k in range(2, min(pos_abs + 1, 30)):
+        if ret.iloc[pos_abs - k + 1] < 0:
             streak += 1
         else:
             break
@@ -176,7 +309,7 @@ def calcular_features_hoy(df, spy_ret_hoy):
         'mag_ord':        mag_ord,
         'spy_ret':        round(float(spy_ret_hoy), 3) if not pd.isna(spy_ret_hoy) else None,
         'precio_cierre':  round(float(close.iloc[i]), 2),
-        'fecha':          str(df.index[-1].date()),
+        'fecha':          str(df.index[i].date()),
     }
 
 
@@ -264,7 +397,11 @@ def main():
 
     # Descargar SPY
     print('  [2/4] Descargando SPY...')
-    spy_df      = descargar('SPY')
+    try:
+        spy_df = descargar('SPY')
+    except DatoIncompletoError as e:
+        registrar_pendiente(e.fecha)
+        raise
     spy_ret_hoy = float(spy_df['Close'].pct_change().iloc[-1] * 100)
     if pd.isna(spy_ret_hoy):
         raise RuntimeError('SPY ret hoy sigue NaN tras reintentos — abortando para no exportar un día con datos no confiables')
@@ -313,6 +450,12 @@ def main():
 
     señales.sort(key=lambda x: x['prob'], reverse=True)
 
+    # Revisar días pendientes (Yahoo no publicó el dato a tiempo en un run anterior)
+    print('  [3.5/4] Revisando días pendientes...')
+    if not cargar_pendientes():
+        print('        (sin días pendientes)')
+    fechas_revisadas, señales_retro = revisar_pendientes(spy_df, datos_cache, model, medianas, features)
+
     # Señales históricas enriquecidas con precios reales
     historico = cargar_historico_reciente(datos_cache, n=30)
 
@@ -332,6 +475,10 @@ def main():
         },
         'signals':   señales,
         'historico': historico,
+        'revision_pendientes': {
+            'fechas_revisadas': fechas_revisadas,
+            'señales':          señales_retro,
+        },
     }
 
     json_path = DOCS_DIR / 'signals_live.json'
@@ -345,6 +492,8 @@ def main():
         print(f'    {s["ticker"]:<6} ret={s["ret_1d"]:+.2f}%  prob={s["prob"]:.2f}  {s["recomendacion"]}')
     if not señales:
         print('    (ninguna caida anomala hoy)')
+    if fechas_revisadas:
+        print(f'  Dias pendientes revisados: {fechas_revisadas}  |  Señales retroactivas: {len(señales_retro)}')
     print('=' * 55)
 
 
