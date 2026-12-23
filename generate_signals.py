@@ -67,7 +67,7 @@ def calcular_atr(df, period=14):
 
 # ── Descarga de datos ──────────────────────────────────────────────────────────
 
-def descargar(ticker, periodo='3y', intentos=4, espera=20):
+def descargar(ticker, periodo='3y', intentos=15, espera=60):
     """Descarga con reintentos si la última vela viene incompleta.
 
     yfinance a veces no tiene el dato EOD asentado justo cuando corre el
@@ -75,6 +75,12 @@ def descargar(ticker, periodo='3y', intentos=4, espera=20):
     fila. Sin este reintento, esa fila se descartaba en silencio más
     adelante y una caída real (ej. NVDA -9.26% el 5 nov 2026) podía
     perderse sin dejar rastro en el log.
+
+    15×60s (15 min) en vez de 4×20s (80s): los fallos de dic 2026 (16, 17,
+    18 dic) mostraron que el asentamiento EOD de Yahoo a veces tarda más
+    de 80s. No cubre el caso distinto del 22 dic, donde Yahoo nunca llegó
+    a publicar la vela para SPY/QQQ/AAPL/^GSPC (gap persistente, no un
+    simple retraso) — ningún tiempo de espera soluciona eso.
     """
     for intento in range(1, intentos + 1):
         df = yf.download(ticker, period=periodo, auto_adjust=True, progress=False)
