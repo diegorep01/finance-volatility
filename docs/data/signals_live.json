@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-22T02:59:51Z",
-  "market_date": "2026-12-21",
-  "spy_ret_hoy": 0.562,
+  "generated_at": "2026-12-23T15:18:35Z",
+  "market_date": "2026-12-23",
+  "spy_ret_hoy": -0.306,
   "prob_umbral": 0.55,
   "stats": {
     "tickers_analizados": 26,
@@ -430,5 +430,9 @@
       "precio_20d": 128.25,
       "precio_30d": 144.17
     }
-  ]
+  ],
+  "revision_pendientes": {
+    "fechas_revisadas": [],
+    "señales": []
+  }
 }
