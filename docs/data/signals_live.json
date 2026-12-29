@@ -1,14 +1,31 @@
 {
-  "generated_at": "2026-12-26T02:00:35Z",
-  "market_date": "2026-12-24",
-  "spy_ret_hoy": 0.788,
+  "generated_at": "2026-12-29T04:07:20Z",
+  "market_date": "2026-12-28",
+  "spy_ret_hoy": -0.223,
   "prob_umbral": 0.55,
   "stats": {
     "tickers_analizados": 26,
-    "señales_hoy": 0,
+    "señales_hoy": 1,
     "señales_fuertes": 0
   },
-  "signals": [],
+  "signals": [
+    {
+      "ticker": "UNG",
+      "fecha": "2026-12-28",
+      "ret_1d": -11.451,
+      "zscore": -3.26,
+      "prob": 0.543,
+      "es_sistematico": 0,
+      "tipo_caida": "Idiosincrásica",
+      "idio_ret": -11.228,
+      "dist_low_52w": 0.0,
+      "rsi_14": 34.6,
+      "spy_ret": -0.223,
+      "precio_cierre": 8.97,
+      "mag_ord": 4,
+      "recomendacion": "Débil"
+    }
+  ],
   "historico": [
     {
       "ticker": "QQQ",
@@ -432,10 +449,7 @@
     }
   ],
   "revision_pendientes": {
-    "fechas_revisadas": [
-      "2026-12-23",
-      "2026-12-24"
-    ],
+    "fechas_revisadas": [],
     "señales": []
   }
 }
