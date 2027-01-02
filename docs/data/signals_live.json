@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T02:34:40Z",
+  "generated_at": "2027-01-02T02:24:17Z",
   "market_date": "2026-12-31",
   "spy_ret_hoy": -0.85,
   "prob_umbral": 0.55,
@@ -432,9 +432,7 @@
     }
   ],
   "revision_pendientes": {
-    "fechas_revisadas": [
-      "2026-12-30"
-    ],
+    "fechas_revisadas": [],
     "señales": []
   }
 }
